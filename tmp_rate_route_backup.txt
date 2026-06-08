@@ -1,0 +1,31 @@
+backup of rate route before patch
+
+import db from "@/app/lib/db"
+
+export async function POST(req) {
+  try {
+    const { userId, productId, rating } = await req.json();
+
+    const result = await db.query(
+      `
+      INSERT INTO ratings (user_id, product_id, value)
+      VALUES ($1, $2, $3)
+      ON CONFLICT (user_id, product_id)
+      DO UPDATE SET value = EXCLUDED.value
+      RETURNING *
+      `,
+      [userId, productId, rating]
+    );
+
+    return Response.json({
+      success: true,
+      data: result.rows[0]
+    });
+
+  } catch (err) {
+    return Response.json(
+      { success: false, error: err.message },
+      { status: 500 }
+    );
+  }
+}

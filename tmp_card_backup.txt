@@ -1,0 +1,72 @@
+backup of Card.jsx before patch
+
+import React, { useState } from "react";
+
+const Card = ({ product }) => {
+  const [rating, setRating] = useState(product.rating || 0);
+  const [hover, setHover] = useState(0);
+
+const handleRate = async (star) => {
+  setRating(star);
+
+  await fetch("/api/rate", {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({
+      productId: product.id,
+      userId: user.id, // لاحقًا من session
+      rating: star
+    })
+  });
+};
+  return (
+    <div className="bg-white/5 backdrop-blur-xxl border border-white/10 rounded-2xl p-4 shadow-lg hover:shadow-2xl transition duration-300">
+      
+      {/* Image */}
+      <div className="h-50 bg-white/5 rounded-xl mb-3 overflow-hidden">
+        <img
+          src={product.image}
+          alt={product.name}
+          className="w-full h-full object-cover"
+        />
+      </div>
+
+      {/* Name */}
+      <h2 className="font-semibold text-lg text-white">
+        {product.name}
+      </h2>
+
+      <p className="text-sm text-white/70 mt-1">
+        {product.category}
+      </p>
+
+      {/* Price + Stars */}
+      <div className="flex items-center justify-between mt-3">
+        <p className="font-bold text-green-400">
+          ${product.price}
+        </p>
+
+        <div className="flex gap-1">
+          {[1, 2, 3, 4, 5].map((star) => (
+            <span
+              key={star}
+              className="cursor-pointer text-xl transition"
+              onClick={() => handleRate(star)}
+              onMouseEnter={() => setHover(star)}
+              onMouseLeave={() => setHover(0)}
+            >
+              {star <= (hover || rating) ? "⭐" : "☆"}
+            </span>
+          ))}
+        </div>
+      </div>
+
+      {/* Button */}
+      <button className="w-full mt-4 bg-white/20 hover:bg-white/30 text-white py-2 rounded-xl backdrop-blur-md transition">
+        View Product
+      </button>
+    </div>
+  );
+};
+
+export default Card;
