@@ -5,6 +5,7 @@ import { NextResponse } from "next/server";
 
 export async function GET(req) {
   const { searchParams } = new URL(req.url);
+  const type = searchParams.get("type");
 
 
   const token = req.headers.get("Authorization")?.replace("Bearer ", "");

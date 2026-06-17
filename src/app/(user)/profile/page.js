@@ -3,14 +3,14 @@ import jwt from "jsonwebtoken";
 import { cookies } from "next/headers";
 import { redirect } from "next/navigation";
 import pool from "@/lib/db";
-import ProfileEditor from "@/app/Components/ProfileEditor";
-import Stats from "@/app/Components/Stats"
+import ProfileEditor from "@/app/Components/user/ProfileEditor";
+import Stats from "@/app/Components/user/Stats"
 import Link from "next/link";
 
 
 
 export default async function ProfilePage() {
-  // ✅ cookies (Next.js 16 safe)
+  // ? cookies (Next.js 16 safe)
   const cookieStore = await cookies();
   const token = cookieStore.get("token");
 
@@ -31,7 +31,7 @@ export default async function ProfilePage() {
 
 
 
-  // ✅ Get user
+  // ? Get user
   const result = await pool.query(
     `
       SELECT 
@@ -52,12 +52,12 @@ export default async function ProfilePage() {
   }
   const user = result.rows?.[0];
 
-  // ✅ safety check
+  // ? safety check
   if (!user) {
     redirect("/login");
   }
 
-  // ❌ not verified
+  // ? not verified
   if (!user.verified) {
     redirect("/auth/verify");
   }
@@ -96,7 +96,7 @@ hover:border-cyan-400
 transition-all
 duration-300
 ">
-          🧭 Scout Team Main Page
+          ?? Scout Team Main Page
         </Link>
       </div>
 
@@ -105,7 +105,7 @@ duration-300
 
         <div>
           <h2 className="text-3xl font-bold mt-2 text-white">
-            {user.username || user.name}
+            {user.name || user.email}
           </h2>
 
           <p className="text-sm text-slate-400 mt-1">
@@ -115,7 +115,7 @@ duration-300
 
         <div className="flex items-center gap-4">
           <div className="h-16 w-16 rounded-2xl  flex items-center justify-center font-bold text-xl shadow-lg">
-               <img src={user.profile_image} alt='don,t Found any image' className='h-16 w-16 rounded-full'/>
+               <img src={user.profile_image} alt={user.name || "Profile"} className='h-16 w-16 rounded-full'/>
           </div>
 
           <div>

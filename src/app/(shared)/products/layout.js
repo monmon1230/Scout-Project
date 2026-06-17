@@ -1,4 +1,4 @@
-import Sidebar from "../Components/SideBar";
+import Sidebar from "@/app/Components/admin/SideBar";
 
 
 export default function AdminLayout({ children }) {

@@ -2,7 +2,7 @@
 
 import { useParams } from "next/navigation";
 import { useEffect, useState } from "react";
-import CommentForm from "@/app/Components/commentFormCom";
+import CommentForm from "@/app/Components/shared/commentFormCom";
 import { FaTrash } from "react-icons/fa";
 
 export default function Page() {

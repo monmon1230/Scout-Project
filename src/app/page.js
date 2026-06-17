@@ -3,7 +3,7 @@ import { cookies } from "next/headers";
 import { redirect } from "next/navigation";
 import pool from "@/lib/db";
 
-import NavBar from "./Components/NavBar";
+import NavBar from "@/app/Components/shared/NavBar";
 
 export default async function Home() {
   // =========================

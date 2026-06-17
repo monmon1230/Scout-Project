@@ -1,8 +1,8 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import Card from "../Components/Card";
-import Pagination from "../Components/pagination";
+import Card from "@/app/Components/shared/Card";
+import Pagination from "@/app/Components/shared/pagination";
 
 export default function ProductsPage() {
   const [products, setProducts] = useState([]);
@@ -47,7 +47,7 @@ export default function ProductsPage() {
     style={{backgroundImage: "url('/scoute.png')"}}>
       {/* HEADER */}
       <div className="text-center ">
-        <h1 className="text-4xl font-bold">🏕️ Scout Products</h1>
+        <h1 className="text-4xl font-bold">??? Scout Products</h1>
         <p className="text-slate-400 mt-2">Explore gear & equipment</p>
       </div>
 

@@ -5,16 +5,16 @@ import { NextResponse } from "next/server";
 
 export async function PATCH(req,{params}){
     try{
-        const user= getUser();
+        const user= getUser(req);
         if(!user){
             return NextResponse.json({message:"Unauthorized"},{status:404})
         }
 
-        const taskId= params.id;
+        const { id: taskId } = await params;
         const userId= user.id;
         
         await pool.query(
-            `INSERT INTO (user_id,task_id,is_viewed,viewed_at)
+            `INSERT INTO task_user_status (user_id,task_id,is_viewed,viewed_at)
              VALUES ($1, $2, true, NOW())
             ON CONFLICT  (user_id,task_id)
             Do UPDATE SET 

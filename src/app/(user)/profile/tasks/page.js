@@ -1,9 +1,9 @@
 "use client";
 
 import { useState } from "react";
-import TaskForm from "@/app/Components/tasks/taskForm";
-import TaskList from "@/app/Components/tasks/TaskList";
-import useTasks from "@/app/Components/hooks/useTasks";
+import TaskForm from "@/app/Components/owner/tasks/taskForm";
+import TaskList from "@/app/Components/owner/tasks/TaskList";
+import useTasks from "@/app/Components/owner/hooks/useTasks";
 
 export default function TasksPage() {
   const {
@@ -57,3 +57,4 @@ export default function TasksPage() {
     </div>
   );
 }
+

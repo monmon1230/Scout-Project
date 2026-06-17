@@ -18,7 +18,7 @@ export async function DELETE(req, { params }) {
 
     const decoded = jwt.verify(token, process.env.JWT_SECRET);
 
-    if (decoded.role !== "owner" || decoded.role !== "admin") {
+    if (decoded.role !== "owner" && decoded.role !== "admin") {
       return NextResponse.json({ message: "Forbidden" }, { status: 403 });
     }
 
@@ -52,7 +52,7 @@ export async function PUT(req, { params }) {
 
     const decoded = jwt.verify(token, process.env.JWT_SECRET);
 
-    if (decoded.role !== "admin"|| decoded.role !== "owner") {
+    if (decoded.role !== "admin" && decoded.role !== "owner") {
       return NextResponse.json({ message: "Forbidden" }, { status: 403 });
     }
 

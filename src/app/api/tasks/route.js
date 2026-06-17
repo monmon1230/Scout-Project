@@ -18,7 +18,7 @@ export async function POST(req){
    // data in Login i,ve
     const decoded = jwt.verify(token, process.env.JWT_SECRET);
 //    role Check
-        if (decoded.role !== "admin" || decoded.role !=="owner") {
+        if (decoded.role !== "admin" && decoded.role !== "owner") {
                  return NextResponse.json( { message: "Forbidden" },{ status: 403 });
 }
 //add my data in database

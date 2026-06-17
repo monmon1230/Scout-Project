@@ -1,7 +1,7 @@
 "use client"
 import React from 'react';
 import {useRouter} from "next/navigation"
-import QuickActions from './QuickActions';
+import QuickActions from '../admin/QuickActions';
 
 const Stats = () => {
     const router=useRouter();
