@@ -11,79 +11,160 @@ export default function ProductsPage() {
   const [loading, setLoading] = useState(false);
   const [search, setSearch] = useState("");
 
+  const [role, setRole] = useState(null);
+  const [userId, setUserId] = useState(null);
+
   const limit = 6;
 
-  // debounce search
+  // =========================
+  // SEARCH DEBOUNCE
+  // =========================
   useEffect(() => {
-    const t = setTimeout(() => setPage(1), 500);
+    const t = setTimeout(() => {
+      setPage(1);
+    }, 500);
+
     return () => clearTimeout(t);
   }, [search]);
 
-  // fetch data
+  // =========================
+  // FETCH USER
+  // =========================
   useEffect(() => {
-    const fetchData = async () => {
-      setLoading(true);
-
+    const fetchUser = async () => {
       try {
-        const res = await fetch(
-          `/api/products?page=${page}&limit=${limit}&search=${search}`
-        );
+        const res = await fetch("/api/me", {
+          credentials: "include",
+        });
+
         const data = await res.json();
 
-        setProducts(data.products || []);
-        setTotalPages(data.totalPages || 1);
+        if (!res.ok) {
+          setRole("guest");
+          setUserId(null);
+          return;
+        }
+
+        setRole(data.role || "guest");
+        setUserId(data.id || null);
       } catch (err) {
-        console.error(err);
-      } finally {
-        setLoading(false);
+        console.error("ME ERROR:", err);
       }
     };
 
-    fetchData();
+    fetchUser();
+  }, []);
+
+  // =========================
+  // FETCH PRODUCTS
+  // =========================
+  const fetchProducts = async () => {
+    setLoading(true);
+
+    try {
+      const res = await fetch(
+        `/api/products?page=${page}&limit=${limit}&search=${search}`
+      );
+
+      const data = await res.json();
+      console.log(data.products);
+
+      setProducts(data.products || []);
+      setTotalPages(data.totalPages || 1);
+    } catch (err) {
+      console.error(err);
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  useEffect(() => {
+    fetchProducts();
   }, [page, search]);
 
   return (
-    <div className="min-h-screen bg-cover bg-center text-white p-6 w-full h-full"  
-    style={{backgroundImage: "url('/scoute.png')"}}>
-      {/* HEADER */}
-      <div className="text-center ">
-        <h1 className="text-4xl font-bold">??? Scout Products</h1>
-        <p className="text-slate-400 mt-2">Explore gear & equipment</p>
-      </div>
+    <div className="min-h-screen flex bg-slate-400">
+      <div className="flex-1 text-white p-6 overflow-y-auto">
 
-      {/* SEARCH */}
-      <div className="max-w-xl mx-auto mb-8">
-        <input
-          value={search}
-          onChange={(e) => setSearch(e.target.value)}
-          placeholder="Search products..."
-          className="w-full p-3 rounded-xl bg-slate-800 border border-slate-700"
-        />
-      </div>
+        {/* HEADER */}
+        <h1 className="text-3xl font-bold text-center">
+          Scout Products
+        </h1>
 
-      {/* CONTENT */}
-      {loading ? (
-        <p className="text-center">Loading...</p>
-      ) : products.length === 0 ? (
-        <p className="text-center text-slate-400">No products found</p>
-      ) : (
-        <div className="grid sm:grid-cols-2 lg:grid-cols-3 gap-6">
-          {products.map((p) => (
-            <Card key={p.id} product={p} />
-          ))}
-        </div>
-      )}
-
-      {/* PAGINATION */}
-      {!loading && products.length > 0 && (
-        <div className="flex justify-center mt-8">
-          <Pagination
-            page={page}
-            totalPages={totalPages}
-            onPageChange={setPage}
+        {/* SEARCH */}
+        <div className="max-w-xl mx-auto my-6">
+          <input
+            value={search}
+            onChange={(e) =>
+              setSearch(e.target.value)
+            }
+            placeholder="Search..."
+            className="w-full p-3 rounded bg-slate-800 text-white"
           />
         </div>
-      )}
+
+        {/* USER LOADING */}
+        {role === null || userId === null ? (
+          <p className="text-center">
+            Loading user...
+          </p>
+        ) : (
+          <>
+            {/* PRODUCTS */}
+            {loading ? (
+              <p className="text-center">
+                Loading...
+              </p>
+            ) : (
+              <div className="grid sm:grid-cols-2 lg:grid-cols-3 gap-6 bg-slate-400">
+                {products.map((product) => (
+                  <Card
+                    key={product.id}
+                    item={product}
+                    type="product"
+                    role={role}
+                    userId={userId}
+                    refreshData={fetchProducts}
+                    fields={[
+                      {
+                        label: "Name",
+                        value: product.name,
+                      },
+                      {
+                        label: "Price",
+                        value: `${product.price} EGP`,
+                      },
+                      {
+                        label: "Rating",
+                        value: `⭐ ${Number(
+                          product.avg_rating || 0
+                        ).toFixed(1)}`,
+                      },
+                      {
+                        label: "Reviews",
+                        value:
+                          product.total_ratings || 0,
+                      },
+                    ]}
+                  />
+                ))}
+              </div>
+            )}
+
+            {/* PAGINATION */}
+            {!loading &&
+              products.length > 0 && (
+                <div className="flex justify-center mt-8">
+                  <Pagination
+                    page={page}
+                    totalPages={totalPages}
+                    onPageChange={setPage}
+                  />
+                </div>
+              )}
+          </>
+        )}
+      </div>
     </div>
   );
 }

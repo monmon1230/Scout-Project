@@ -265,7 +265,10 @@ const fetchCart = useCallback(async () => {
                     </span>
                   </div>
 
-                  <button className="w-full bg-gradient-to-r from-emerald-600 to-green-600 text-white font-bold py-3 rounded-lg hover:shadow-lg transition mt-6">
+                  <button 
+                    onClick={() => router.push("/checkout")}
+                    className="w-full bg-gradient-to-r from-emerald-600 to-green-600 text-white font-bold py-3 rounded-lg hover:shadow-lg transition mt-6"
+                  >
                     Proceed to Checkout
                   </button>
 

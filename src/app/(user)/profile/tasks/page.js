@@ -15,12 +15,22 @@ export default function TasksPage() {
   const [editingTask, setEditingTask] = useState(null);
 
   const createTask = async (data) => {
-    await fetch("/api/tasks", {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      credentials: "include",
-      body: JSON.stringify(data),
-    });
+    if (editingTask) {
+      await fetch(`/api/tasks/${editingTask.id}`, {
+        method: "PUT",
+        headers: { "Content-Type": "application/json" },
+        credentials: "include",
+        body: JSON.stringify(data),
+      });
+      setEditingTask(null);
+    } else {
+      await fetch("/api/tasks", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        credentials: "include",
+        body: JSON.stringify(data),
+      });
+    }
 
     fetchTasks();
   };
@@ -37,7 +47,7 @@ export default function TasksPage() {
   return (
     <div className="p-6 max-w-4xl mx-auto">
 
-      <h1 className="text-2xl font-bold mb-4">
+      <h1 className="text-2xl font-bold mb-4 text-white">
         Tasks Manager
       </h1>
 
@@ -50,11 +60,14 @@ export default function TasksPage() {
 
       <TaskList
         tasks={tasks}
+        users={users}
+        role="owner"
+        userId={editingTask?.created_by || ""}
         onDelete={deleteTask}
         onEdit={setEditingTask}
+        onRefresh={fetchTasks}
       />
 
     </div>
   );
 }
-

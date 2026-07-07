@@ -11,15 +11,26 @@ export async function POST(req) {
     const token = cookieStore.get("token")?.value;
 
     if (!token) {
-      return NextResponse.json({ success: false });
+      return NextResponse.json(
+        {
+          success: false,
+          message: "Unauthorized",
+        },
+        { status: 401 }
+      );
     }
 
-    const decoded = jwt.verify(token, process.env.JWT_SECRET);
+    const decoded = jwt.verify(
+      token,
+      process.env.JWT_SECRET
+    );
+
     const userId = decoded.id;
 
     const result = await db.query(
       `
-      INSERT INTO ratings (user_id, product_id, value)
+      INSERT INTO product_ratings 
+      (user_id, product_id, value)
       VALUES ($1, $2, $3)
       ON CONFLICT (user_id, product_id)
       DO UPDATE SET value = EXCLUDED.value
@@ -30,9 +41,15 @@ export async function POST(req) {
 
     return NextResponse.json({
       success: true,
-      data: result.rows[0],
+      rating: result.rows[0],
     });
   } catch (err) {
-    return NextResponse.json({ success: false, error: err.message });
+    return NextResponse.json(
+      {
+        success: false,
+        error: err.message,
+      },
+      { status: 500 }
+    );
   }
 }

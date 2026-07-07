@@ -27,7 +27,7 @@ export default function Pagination({
           key={num}
           onClick={() => goToPage(num)}
           className={`px-3 py-1 border rounded ${
-            page === num ? "bg-black text-white" : ""
+            page === num ? "bg-white text-black" : ""
           }`}
         >
           {num}

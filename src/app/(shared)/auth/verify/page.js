@@ -1,4 +1,4 @@
-
+import React, { Suspense } from "react";
 import VerifyClient from "./VerifyClient";
 
 export default function VerifyPage() {
@@ -12,9 +12,10 @@ export default function VerifyPage() {
 
       {/* content layer */}
       <div className="relative z-10 w-full flex justify-center">
-        <VerifyClient />
+        <Suspense fallback={<p className="text-white text-center">Loading verification...</p>}>
+          <VerifyClient />
+        </Suspense>
       </div>
     </div>
   );
 }
-

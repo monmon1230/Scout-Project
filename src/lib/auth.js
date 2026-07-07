@@ -6,11 +6,8 @@ export function getUser(req) {
   if (!token) return null;
 
   try {
-    return jwt.verify(
-      token,
-      process.env.JWT_SECRET || "secret"
-    );
-  } catch (err) {
+    return jwt.verify(token, process.env.JWT_SECRET);
+  } catch {
     return null;
   }
 }

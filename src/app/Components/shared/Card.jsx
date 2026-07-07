@@ -2,73 +2,129 @@
 
 import React, { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
-import Rating from "./Rating";
-import { FaShoppingCart, FaTrash, FaEdit } from "react-icons/fa";
+import {
+  FaShoppingCart,
+  FaTrash,
+  FaEdit,
+  FaComment,
+} from "react-icons/fa";
 
-const Card = ({ product }) => {
-  const [isAdding, setIsAdding] = useState(false);
-  const [isDeleting, setIsDeleting] = useState(false);
-  const [showNotification, setShowNotification] = useState("");
-
+const Card = ({
+  item,
+  role,
+  userId,
+  type,
+  fields = [],
+  refreshData,
+  showBookingsButton = false,
+  bookingLink = "",
+}) => {
   const router = useRouter();
 
-  const {
-    id,
-    image,
-    name,
-    price,
-    category,
-  } = product;
+  const [images, setImages] = useState([]);
+  const [currentImageIndex, setCurrentImageIndex] =
+    useState(0);
 
-  // =========================
-  // ADD TO CART
-  // =========================
-  const handleAddToCart = async () => {
-    setIsAdding(true);
+  const [cartLoading, setCartLoading] =
+    useState(false);
 
-    try {
-      const response = await fetch("/api/cart", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        credentials: "include",
-        body: JSON.stringify({
-          productId: id,
-          quantity: 1,
-        }),
-      });
+  const [bookingLoading, setBookingLoading] =
+    useState(false);
 
-      const data = await response.json();
+  /* =========================
+     PARSE IMAGES
+  ========================= */
+  useEffect(() => {
+    let parsed = [];
 
-      if (response.status === 401) {
-        setShowNotification("Please login first");
-        setTimeout(() => router.push("/login"), 1000);
-        return;
+    if (item?.images) {
+      try {
+        parsed = Array.isArray(item.images)
+          ? item.images
+          : JSON.parse(item.images);
+      } catch {
+        parsed = [];
       }
-
-      if (!response.ok) {
-        setShowNotification(data.message || "Failed to add to cart");
-        return;
+    } else if (item?.image) {
+      try {
+        if (
+          typeof item.image === "string" &&
+          item.image.startsWith("[")
+        ) {
+          parsed = JSON.parse(item.image);
+        } else {
+          parsed = [item.image];
+        }
+      } catch {
+        parsed = [item.image];
       }
-
-      setShowNotification("🛒 Added to cart!");
-      setTimeout(() => setShowNotification(""), 2000);
-    } catch (error) {
-      setShowNotification("❌ Error adding to cart");
-    } finally {
-      setIsAdding(false);
     }
-  };
 
-  // =========================
-  // DELETE PRODUCT
-  // =========================
+    parsed = parsed.filter((img) => img);
+
+    setImages(parsed);
+    setCurrentImageIndex(0);
+  }, [item]);
+
+  /* =========================
+     IMAGE SLIDER
+  ========================= */
+  useEffect(() => {
+    if (images.length <= 1) return;
+
+    const interval = setInterval(() => {
+      setCurrentImageIndex((prev) =>
+        prev + 1 >= images.length ? 0 : prev + 1
+      );
+    }, 5000);
+
+    return () => clearInterval(interval);
+  }, [images.length]);
+
+  /* =========================
+     ROLES
+  ========================= */
+  const currentRole = role || "guest";
+
+  const isTravelOwner =
+    userId &&
+    item?.user_id &&
+    String(userId) === String(item.user_id);
+
+  const canBuy =
+    currentRole === "user" &&
+    type === "product";
+
+  const canBook =
+    currentRole === "user" &&
+    type === "travel" &&
+    item.available_seats > 0 &&
+    item.is_completed === false;
+
+  const canEditDelete =
+    currentRole === "owner" ||
+    (currentRole === "admin" &&
+      isTravelOwner);
+
+  const canSeeBookings =
+    type === "travel" &&
+    (
+      currentRole === "owner" ||
+      (currentRole === "admin" &&
+        isTravelOwner)
+    );
+
+  /* =========================
+     DELETE
+  ========================= */
   const handleDelete = async () => {
-    if (!confirm("Are you sure?")) return;
-
-    setIsDeleting(true);
-
     try {
-      const res = await fetch(`/api/products/${id}`, {
+      const endpoint =
+        type === "product"
+          ? `/api/products/${item.id}`
+          : `/api/travels/${item.id}`;
+
+      const res = await fetch(endpoint, {
         method: "DELETE",
         credentials: "include",
       });
@@ -76,106 +132,216 @@ const Card = ({ product }) => {
       const data = await res.json();
 
       if (!res.ok) {
-        setShowNotification(data.message || "Delete failed");
-        return;
+        throw new Error(
+          data.message || "Delete failed"
+        );
       }
 
-      setShowNotification("🗑️ Deleted successfully");
-      setTimeout(() => setShowNotification(""), 2000);
-
-      router.refresh();
+      alert(data.message);
+      refreshData?.();
     } catch (err) {
-      console.log(err);
-      setShowNotification("Server error");
+      alert(err.message);
+    }
+  };
+
+  /* =========================
+     ADD TO CART
+  ========================= */
+  const handleAddToCart = async () => {
+    try {
+      setCartLoading(true);
+
+      const res = await fetch("/api/cart", {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+        },
+        credentials: "include",
+        body: JSON.stringify({
+          productId: item.id,
+          quantity: 1,
+        }),
+      });
+
+      const data = await res.json();
+
+      if (!res.ok) {
+        throw new Error(
+          data.message || "Add to cart failed"
+        );
+      }
+
+      alert(data.message);
+      refreshData?.();
+    } catch (err) {
+      alert(err.message);
     } finally {
-      setIsDeleting(false);
+      setCartLoading(false);
+    }
+  };
+
+  /* =========================
+     BOOK TRAVEL
+  ========================= */
+  const handleBook = async () => {
+    try {
+      setBookingLoading(true);
+
+      const res = await fetch(
+        `/api/travels/${item.id}/booking`,
+        {
+          method: "POST",
+          headers: {
+            "Content-Type": "application/json",
+          },
+          credentials: "include",
+          body: JSON.stringify({
+            seats: 1,
+          }),
+        }
+      );
+
+      const data = await res.json();
+
+      if (!res.ok) {
+        throw new Error(
+          data.message || "Booking failed"
+        );
+      }
+
+      alert(data.message);
+      refreshData?.();
+    } catch (err) {
+      alert(err.message);
+    } finally {
+      setBookingLoading(false);
     }
   };
 
   return (
-    <>
-      {/* Notification */}
-      {showNotification && (
-        <div className="fixed top-5 right-5 bg-emerald-500 text-white px-5 py-3 rounded-lg shadow-lg z-50 animate-bounce">
-          {showNotification}
+    <div className="bg-white rounded-2xl shadow-lg p-4 hover:scale-[1.03] transition">
+      {/* IMAGES */}
+      {images.length > 0 && (
+        <div className="relative">
+          <img
+            src={images[currentImageIndex]}
+            alt={item.title || item.name}
+            className="w-full h-48 object-cover rounded"
+            onError={(e) => {
+              e.currentTarget.style.display = "none";
+            }}
+          />
+
+          {images.length > 1 && (
+            <div className="absolute bottom-2 right-2 bg-black/60 text-white px-2 py-1 rounded text-xs">
+              {currentImageIndex + 1} / {images.length}
+            </div>
+          )}
         </div>
       )}
 
-      <div className="group flex flex-col bg-blue-800 rounded-xl border border-white shadow-md transition hover:-translate-y-1 hover:shadow-2xl w-full max-w-[260px]">
+      {/* TITLE */}
+      <h2 className="mt-3 text-xl font-bold text-red-500">
+        {item.title || item.name}
+      </h2>
 
-        {/* IMAGE */}
-        <div className="relative h-50">
-          <img
-            src={image}
-            alt={name}
-            className="w-full h-full object-cover group-hover:scale-110 transition"
-          />
-
-          <span className="absolute top-2 right-2 bg-blue-600 text-white text-[10px] px-2 py-1 rounded-md">
-            {category}
-          </span>
-        </div>
-
-        {/* CONTENT */}
-        <div className="flex flex-col p-3 font-bold">
-
-          <h2 className="text-sm text-white line-clamp-1">
-            {name}
-          </h2>
-
-          <div className="flex justify-between mt-2">
-            <p className="text-lg text-blue-400">${price}</p>
-            <Rating productId={id} userId={null} />
-          </div>
-
-          {/* ACTIONS */}
-          <div className="flex justify-between mt-3">
-
-            {/* CART */}
-            <button
-              onClick={handleAddToCart}
-              disabled={isAdding}
-              className="hover:scale-110 transition"
-            >
-              <FaShoppingCart
-                size={22}
-                className={isAdding ? "animate-spin text-white cursor-pointer" : "text-white cusror-pointer"}
-              />
-            </button>
-
-            {/* EDIT */}
-            <button
-              onClick={() => router.push(`/products/${id}/edit`)}
-              className="text-yellow-400 hover:scale-110 transition cursor-pointer "
-            >
-              <FaEdit />
-            </button>
-
-            {/* DELETE */}
-            <button
-              onClick={handleDelete}
-              disabled={isDeleting}
-              className="text-red-500 hover:scale-110 transition"
-            >
-              <FaTrash
-                size={20}
-                className={isDeleting ? "animate-pulse" : ""}
-              />
-            </button>
-
-          </div>
-
-          {/* DETAILS */}
-          <button
-            onClick={() => router.push(`/products/${id}/comments`)}
-            className="mt-3 w-full py-2 bg-green-600 text-white rounded-lg hover:bg-blue-500 transition"
+      {/* DETAILS */}
+      <div className="mt-3 space-y-2">
+        {fields.map((field, index) => (
+          <p
+            key={index}
+            className="text-black"
           >
-            Comment
-          </button>
-
-        </div>
+            <span className="font-bold">
+              {field.label}:
+            </span>{" "}
+            {field.value}
+          </p>
+        ))}
       </div>
-    </>
+
+      {/* ACTIONS */}
+      <div className="flex gap-4 mt-4 flex-wrap">
+
+        {/* USER PRODUCT */}
+        {canBuy && (
+          <button
+            onClick={handleAddToCart}
+            disabled={cartLoading}
+            className="text-green-600 text-xl"
+          >
+            <FaShoppingCart />
+          </button>
+        )}
+
+        {/* SEE ALL COMMENTS */}
+        {type === "product" && (
+          <button
+            onClick={() =>
+              router.push(
+                `/products/${item.id}/comments`
+              )
+            }
+            className="text-blue-600 text-xl"
+          >
+            <FaComment />
+          </button>
+        )}
+
+        {/* USER BOOK TRAVEL */}
+        {canBook && (
+          <button
+            onClick={handleBook}
+            disabled={bookingLoading}
+            className="bg-green-600 text-white px-4 py-2 rounded"
+          >
+            {bookingLoading
+              ? "Booking..."
+              : "Book Now"}
+          </button>
+        )}
+
+        {/* EDIT */}
+        {canEditDelete && (
+          <button
+            onClick={() =>
+              router.push(
+                `/${type}s/${item.id}/edit`
+              )
+            }
+            className="text-yellow-500 text-xl cursor-pointer hover:scale-105 transition"
+          >
+            <FaEdit />
+          </button>
+        )}
+
+        {/* DELETE */}
+        {canEditDelete && (
+          <button
+            onClick={handleDelete}
+            className="text-red-500 text-xl cursor-pointer hover:scale-105 transition"
+          >
+            <FaTrash />
+          </button>
+        )}
+
+        {/* SEE ALL BOOKINGS */}
+        {showBookingsButton &&
+          canSeeBookings && (
+            <button
+              onClick={() =>
+                router.push(
+                bookingLink ||
+              `/travels/${item.id}/booking`
+)
+              }
+              className="w-full bg-blue-600 text-white px-4 py-2 rounded"
+            >
+              See All Bookings
+            </button>
+          )}
+      </div>
+    </div>
   );
 };
 

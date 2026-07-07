@@ -38,6 +38,7 @@ export default async function ProfilePage() {
         id,
         email,
         name,
+        role,
         profile_image,
         is_verified AS verified
       FROM users
@@ -84,6 +85,8 @@ text-3xl
 p-2
 border-2
 border-white
+text-bold 
+text-white
 rounded-lg
 cursor-pointer
 font-bold
@@ -93,10 +96,11 @@ bg-clip-text
 text-transparent
 hover:scale-105
 hover:border-cyan-400
+hover:text-cyan-400
 transition-all
 duration-300
 ">
-          ?? Scout Team Main Page
+           Scout Team Main Page
         </Link>
       </div>
 
@@ -135,6 +139,18 @@ duration-300
       <div className="border border-cyan-500/20 rounded-3xl p-6 mt-6 backdrop-blur-xl shadow-xl">
         <Stats />
       </div>
+
+      {/* OWNER DASHBOARD (visible only to owners) */}
+      {user.role === 'owner' && (
+        <div className="border border-yellow-500/30 rounded-3xl p-6 mt-6 backdrop-blur-xl shadow-xl bg-white/3">
+          <h3 className="text-xl font-semibold mb-3">Owner Dashboard</h3>
+          <p className="text-sm text-slate-300 mb-4">Quick links and owner management tools.</p>
+          <div className="flex gap-3">
+            <Link href="/travels/create" className="px-4 py-2 bg-yellow-500 text-black rounded">Create Travel</Link>
+            <Link href="/admin-users" className="px-4 py-2 bg-purple-600 text-white rounded">Manage Users</Link>
+          </div>
+        </div>
+      )}
 
       {/* MAIN GRID */}
       <div className="flex flex-col justify-center gap-6 mt-6">

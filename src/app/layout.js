@@ -1,5 +1,7 @@
 import { Geist, Geist_Mono } from "next/font/google";
 import "./globals.css";
+import NavBar from "./Components/shared/NavBar";
+import { SocketProvider } from "@/app/Components/shared/SocketContext";
 
 const geistSans = Geist({
   variable: "--font-geist-sans",
@@ -19,7 +21,14 @@ export const metadata = {
 export default function RootLayout({ children }) {
   return (
     <html lang="en">
-      <body>{children}</body>
+      <body className={`${geistSans.variable} ${geistMono.variable}`}>
+        <SocketProvider>
+          <NavBar />
+          <main className="pt-16">
+            {children}
+          </main>
+        </SocketProvider>
+      </body>
     </html>
   );
 }

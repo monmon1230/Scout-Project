@@ -44,6 +44,13 @@ export async function POST(req) {
       );
     }
 
+    if (user.status === "suspended") {
+      return NextResponse.json(
+        { message: "Your account has been suspended. Please contact the owner." },
+        { status: 403 }
+      );
+    }
+
     // =========================
     // CREATE TOKEN
     // =========================

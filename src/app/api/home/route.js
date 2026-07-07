@@ -52,7 +52,7 @@ export async function GET(req) {
   // 3. GET USERS (ADMIN ONLY)
   // =========================
   if (type === "users") {
-    if (userRole !== "admin") {
+    if (userRole !== "admin" && userRole !== "owner") {
       return NextResponse.json({ message: "Forbidden" }, { status: 403 });
     }
 
